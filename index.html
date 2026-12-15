@@ -31,6 +31,7 @@ button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--blue);
 </head>
 <body>
 <div id="prog"></div>
+<div id="glow" aria-hidden="true"></div>
 
 <!-- ===== Navigation ===== -->
 <style>
@@ -43,7 +44,7 @@ nav b{font-size:17px;margin-right:auto}nav a{color:var(--ink);text-decoration:no
 <defs><linearGradient id="rbA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9a8d4"/><stop offset="1" stop-color="#db2777"/></linearGradient><linearGradient id="rbB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbcfe8"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs>
 <path class="rb" d="M20 5 C12.5 5 11.5 12.5 15.5 19.5 L26.5 38" stroke="url(#rbA)" pathLength="1"/>
 <path class="rb rb2" d="M20 5 C27.5 5 28.5 12.5 24.5 19.5 L13.5 38" stroke="url(#rbB)" pathLength="1"/>
-<g class="pin"><path d="M34 23.5a6.5 6.5 0 0 1 6.5 6.5c0 4.8-6.5 11-6.5 11s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 6.5-6.5z" fill="#0d9488" stroke="#fff" stroke-width="1.6"/><circle cx="34" cy="30" r="2.4" fill="#fff"/></g></svg><b>HIV spillover in Indonesia</b></a><div class="links" style="display:flex;gap:18px"><a href="#background">Background</a><a href="#data">Data</a><a href="#methods">Methods</a><a href="#results">Results</a><a href="#conclusion">Conclusion</a><a href="#references">References</a></div></div></nav>
+<g class="pin"><path d="M34 23.5a6.5 6.5 0 0 1 6.5 6.5c0 4.8-6.5 11-6.5 11s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 6.5-6.5z" fill="#22b893" stroke="#fff" stroke-width="1.6"/><circle cx="34" cy="30" r="2.4" fill="#fff"/></g></svg><b>HIV spillover in Indonesia</b></a><div class="links" style="display:flex;gap:18px"><a href="#background">Why</a><a href="#data">Explore</a><a href="#methods">How</a><a href="#results">Findings</a><a href="#conclusion">Takeaways</a><a href="#references">Sources</a></div></div></nav>
 
 <!-- ===== Hero: finding, key figures, map ===== -->
 <style>
@@ -53,7 +54,7 @@ nav b{font-size:17px;margin-right:auto}nav a{color:var(--ink);text-decoration:no
 .kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin:26px 0 10px}
 .kf div{border-top:2px solid var(--ink);padding-top:8px}.kf strong{display:block;font-size:clamp(28px,3.4vw,38px);line-height:1.1}.kf span{font-size:14px;color:var(--mut)}
 .kf .r strong{color:var(--red)}
-.map{margin-top:6px}
+.map{margin-top:6px;position:relative}
 .map svg{width:100%;height:auto;display:block}
 .map .land{fill:var(--land)}.map .nb{fill:var(--soft)}
 .map circle{stroke:var(--bg);stroke-width:1.2;cursor:pointer}
@@ -66,8 +67,10 @@ nav b{font-size:17px;margin-right:auto}nav a{color:var(--ink);text-decoration:no
 
 </style>
 <header class="band hero" id="home"><div class="wrap">
-<h1>HIV in Indonesia <span class="g">clusters in the east</span>, and poverty in neighbouring provinces <span class="g2">moves with it</span></h1>
-<p class="paper">From the study <i>SLX Negative Binomial Modelling of Reported HIV Cases and Demographic–Socioeconomic Factors Across 38 Indonesian Provinces, 2025</i> · Ann Abigail Halim and Vania Wyanet Tumbelaka, Computer Science and Statistics, Bina Nusantara University</p>
+<h1>HIV doesn't stop at <span class="g">provincial borders</span></h1>
+<p class="sub">We mapped reported HIV cases across Indonesia's 38 provinces. Cases cluster in the east, and <span class="g2">what happens next door matters</span>.</p>
+<div class="cta"><a class="btn pri" href="#results">See the findings</a><a class="btn" href="#data">Explore the provinces</a></div>
+<p class="paper">A research project by Ann Abigail Halim &amp; Vania Wyanet Tumbelaka · Bina Nusantara University · data from 2025</p>
 <div class="kf">
 <div class="r"><strong id="k1">0</strong><span id="k1t"></span></div>
 <div><strong id="k2">0</strong><span id="k2t"></span></div>
@@ -75,11 +78,12 @@ nav b{font-size:17px;margin-right:auto}nav a{color:var(--ink);text-decoration:no
 <div><strong id="k4">0</strong><span id="k4t"></span></div>
 </div>
 <figure class="map" id="mapbox" style="margin:0">
+<div class="tip" id="tip" hidden></div>
 <svg id="map" viewBox="0 0 1000 420" role="img" aria-label="Map of Indonesian provinces with circles sized by HIV rate and coloured by LISA cluster"></svg>
 <div class="card" id="card"><h3>Click a province on the map</h3></div>
 <div class="tourrow"><button id="tour" class="tourb" aria-pressed="false">Play tour</button><button id="whole" class="tourb">Whole map</button><div class="tick off" id="tick"><i></i></div></div>
 </figure>
-<p class="small" style="margin-top:10px"><span class="tag HH">High-high cluster</span> <span class="tag LL">Low-low cluster</span> <span class="tag N">Not significant</span> · Circle size shows the HIV rate. Circles sit at approximate province coordinates; clusters from local Moran's I (LISA) of the log HIV rate, k-nearest neighbours with k = <span class="kk">3</span>, α = 0.05. Data: Statistics Indonesia (BPS), 2025.</p>
+<p class="small" style="margin-top:10px"><span class="tag HH">High-rate cluster</span> <span class="tag LL">Low-rate cluster</span> <span class="tag N">No cluster</span> · Bigger circle = higher HIV rate. Tap any province.</p>
 </div></header>
 
 <!-- ===== Background ===== -->
@@ -93,32 +97,30 @@ nav b{font-size:17px;margin-right:auto}nav a{color:var(--ink);text-decoration:no
 .y{color:var(--blue);font-weight:700}.n{color:var(--red)}.me td{background:var(--soft);font-weight:600}
 </style>
 <section class="band" id="background" style="background:var(--soft)"><div class="wrap">
-<h2>Indonesia is far from the 95-95-95 target, and its cases are concentrated</h2>
+<h2>Why this matters</h2>
 <div class="two">
 <div>
-<p>About 41 million people were living with HIV worldwide in 2025, with 1.2 million new infections, while international HIV funding fell by 18% (UNAIDS [3]). Indonesia had an estimated 564,000 people living with HIV; 11 priority provinces account for 76% of cases, and in Papua the epidemic has reached the general population (Ministry of Health [5]).</p>
-<p>A previous provincial study modelled raw HIV counts with linear spatial regression, without adjusting for population, handling overdispersion, or capturing spillovers from neighbouring provinces, and recommended spatial count models [10]. This study does all three.</p>
+<div class="stat3">
+<div><strong data-count="41" data-suf="M">41M</strong><span>people living with HIV worldwide</span></div>
+<div><strong data-count="564" data-suf="K">564K</strong><span>living with HIV in Indonesia</span></div>
+<div><strong data-count="76" data-suf="%">76%</strong><span>of cases in just 11 provinces</span></div>
+</div>
+<p>In Papua, HIV has already spread into the general population. Knowing <b>where</b> cases concentrate, and <b>why</b>, helps target prevention.</p>
 </div>
 <div class="casc" aria-label="Indonesia HIV treatment cascade 2025">
-<h3>Treatment cascade, Indonesia 2025</h3>
+<h3>Still far from the 95-95-95 goal</h3>
 <div class="row"><span>Know status</span><div class="track"><div class="fill" style="--w:63%;--i:0"><span data-count="63" data-suf="%">63%</span></div><div class="tgt"></div></div></div>
 <div class="row"><span>On treatment</span><div class="track"><div class="fill" style="--w:67%;--i:1"><span data-count="67" data-suf="%">67%</span></div><div class="tgt"></div></div></div>
 <div class="row"><span>Suppressed</span><div class="track"><div class="fill" style="--w:55%;--i:2"><span data-count="55" data-suf="%">55%</span></div><div class="tgt"></div></div></div>
-<p class="small">Dashed line: 95% target [4]. Source: Ministry of Health [5].</p>
+<p class="small">Dashed line = 95% target · Kemenkes RI, 2025</p>
 </div>
 </div>
-<h3 style="margin-top:28px">What previous studies covered</h3>
-<div class="scroll"><table class="gap">
-<thead><tr><th>Study group</th><th>Population offset</th><th>Overdispersed counts</th><th>Spatial dependence</th><th>Neighbours' covariates</th><th>All 38 provinces</th></tr></thead>
-<tbody>
-<tr><td>China, rates [6], [12], [19], [21]</td><td class="y">✓</td><td class="n">✗</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr>
-<tr><td>Africa, districts and wards [7], [8], [20], [32]</td><td class="y">✓</td><td class="n">✗</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr>
-<tr><td>Mariani et al., 34 provinces 2023 [10]</td><td class="n">✗</td><td class="n">✗</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr>
-<tr><td>Ramadan et al., NB [33], [34]</td><td>–</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td><td class="n">✗</td></tr>
-<tr><td>Dewi et al., Saifudin et al., GWNBR [22], [30]</td><td>–</td><td class="y">✓</td><td class="y">✓</td><td class="n">✗</td><td class="n">✗</td></tr>
-<tr class="me"><td>This study, SLX-NB</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
-</tbody></table></div>
-<p class="small">✓ addressed · ✗ not addressed · – not reported</p>
+<h3 style="margin-top:34px">What's new in this study</h3>
+<div class="why3">
+<div><b>Rates, not raw counts</b><span>Big provinces don't look worse just for being big: every province is adjusted for its population.</span></div>
+<div><b>Built for count data</b><span>Case numbers are very uneven, so we use a negative binomial model made for that.</span></div>
+<div><b>Neighbours included</b><span>A province's risk can depend on conditions next door, and our model measures it.</span></div>
+</div>
 </div></section>
 
 <!-- ===== Data explorer ===== -->
@@ -134,11 +136,11 @@ nav b{font-size:17px;margin-right:auto}nav a{color:var(--ink);text-decoration:no
 @media(max-width:500px){.bars .b{grid-template-columns:110px 1fr 56px;font-size:13px}}
 </style>
 <section class="band" id="data"><div class="wrap">
-<h2>Compare the 38 provinces</h2>
+<h2>Explore the provinces</h2>
 <p class="lead" id="vdesc">Reported HIV cases per 100,000 population.</p>
 <div class="pick" id="pick" role="group" aria-label="Variable"></div>
 <div class="bars" id="bars"></div>
-<p class="small" style="margin-top:14px">Bar colour shows the LISA cluster of the HIV rate (red high-high, blue low-low). Sources: Statistics Indonesia (BPS) 2025 tables on disease cases, population, poverty (September), open unemployment (August) and sanitation.</p>
+<p class="small" style="margin-top:14px">Red = high-rate cluster, teal = low-rate cluster · Data: BPS 2025</p>
 </div></section>
 
 <!-- ===== Methods ===== -->
@@ -153,27 +155,27 @@ nav b{font-size:17px;margin-right:auto}nav a{color:var(--ink);text-decoration:no
 .models p{font-size:15px}
 </style>
 <section class="band" id="methods" style="background:var(--soft)"><div class="wrap">
-<h2>Seven stages, three test-based decisions</h2>
-<p>Every model choice was made by a formal test, in R (spdep, spatialreg, MASS, AER, car, lmtest) at α = 0.05.</p>
+<h2>How we did it</h2>
+<p>Seven steps in R, with a statistical test at every decision point.</p>
 <div class="steps">
-<div><b>Data collection</b>BPS 2025 tables for 38 provinces, joined by name, with province coordinates.</div>
-<div><b>Exploration</b>Descriptive statistics, skewness, correlation and VIF (all below <span id="vifmax">3.6</span>); log forms kept only if they lowered AIC.</div>
-<div><b>Weight matrix</b>k-nearest neighbours by great-circle distance, symmetric, row-standardised; k = <span class="kk">3</span> is the smallest that connects all provinces.</div>
-<div class="d"><b>Spatial testing</b>Moran's I, Geary's C, EB Moran's I, LISA, OLS diagnostics and LM tests.<em>Decision 1: residual Moran's I</em></div>
-<div class="d"><b>Modelling</b>SAR, SEM, SAC, SDM for the log rate; Poisson, NB and SLX-NB for counts.<em>Decisions 2 and 3: overdispersion, LR test</em></div>
-<div><b>Evaluation</b>AIC, BIC, LR tests and residual Moran's I; no train-test split, as the 38 provinces are the whole population.</div>
-<div><b>Interpretation</b>IRRs with 95% confidence intervals and SDM direct, indirect and total impacts.</div>
+<div><b>Collect</b>BPS 2025 data for 38 provinces</div>
+<div><b>Explore</b>Distributions and multicollinearity</div>
+<div><b>Connect</b>Link each province to its <span class="kk">3</span> nearest neighbours</div>
+<div class="d"><b>Test</b>Are HIV rates clustered?<em>Decision: Moran's I</em></div>
+<div class="d"><b>Model</b>Linear spatial and count models<em>Decision: overdispersion &amp; LR test</em></div>
+<div><b>Compare</b>AIC, BIC and likelihood-ratio tests</div>
+<div><b>Interpret</b>Turn coefficients into % changes</div>
 </div>
 <div class="models">
 <article><h3>Linear spatial models</h3>
 <div class="eq">y = ρWy + Xβ + WXθ + u,&nbsp; u = λWu + ε</div>
-<p>The outcome is the log HIV rate. SAR keeps ρ, SEM keeps λ, SAC keeps both, and SDM keeps ρ and the lagged predictors WXθ. Effects are read as direct, indirect and total impacts.</p></article>
+<p>Explains the log HIV rate, with spillover terms for neighbours (SAR, SEM, SAC, SDM).</p></article>
 <article><h3>Count models</h3>
 <div class="eq">ln μ<sub>i</sub> = ln P<sub>i</sub> + β<sub>0</sub> + Σ β<sub>k</sub>x<sub>ik</sub></div>
-<p>Poisson assumes variance equals the mean. The negative binomial allows Var(y<sub>i</sub>) = μ<sub>i</sub> + μ<sub>i</sub>²/θ. The population offset ln P<sub>i</sub> turns counts into rates; coefficients are read as IRR = exp(β).</p></article>
-<article><h3>Spatial count model (SLX-NB)</h3>
+<p>Counts cases directly, adjusted for population. The negative binomial handles very uneven counts.</p></article>
+<article class="star"><h3>Spatial count model (SLX-NB)</h3>
 <div class="eq">ln μ<sub>i</sub> = ln P<sub>i</sub> + β<sub>0</sub> + Σ β<sub>k</sub>x<sub>ik</sub> + Σ γ<sub>k</sub> Σ<sub>j</sub> w<sub>ij</sub>x<sub>jk</sub></div>
-<p>β<sub>k</sub> is the effect of a province's own value and γ<sub>k</sub> the spillover from its neighbours' average. It is needed if residual Moran's I, eigenvector filtering or the LR test against NB is significant.</p></article>
+<p>Our final model: adds the average conditions of each province's neighbours (γ).</p></article>
 </div>
 </div></section>
 
@@ -198,21 +200,21 @@ nav b{font-size:17px;margin-right:auto}nav a{color:var(--ink);text-decoration:no
 <div class="srcbar"><span id="srcinfo"></span><button class="tourb" id="loadbtn">Load R output</button><button class="tourb" id="resetbtn" hidden>Use built-in results</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 <div class="tests" id="tests"></div>
 <div class="two">
-<div class="aic"><h3>Model fit (AIC, lower is better)</h3>
+<div class="aic"><h3>Which model fits best?</h3><p class="small" style="margin:-4px 0 10px">Lower AIC = better fit</p>
 <p class="small" style="margin:0">Log-rate models</p><div id="aicLin"></div>
 <p class="small" style="margin:14px 0 0" id="cntnote">Count models</p><div id="aicCnt"></div>
 <p class="small" style="margin-top:12px" id="linnote"></p>
 </div>
-<div class="irr"><h3 id="irrh">Incidence rate ratios (95% CI)</h3>
+<div class="irr"><h3>What goes with more HIV cases?</h3><p class="small" style="margin:-4px 0 10px" id="irrh"></p>
 <div id="irr"></div>
-<p class="small" style="margin-top:12px">Right of the dashed line (IRR = 1) means a higher case rate. Red: significant spillover from neighbouring provinces. Teal: significant own effect. Grey: not significant. Density is per 1,000 people/km².</p>
+<p class="small" style="margin-top:12px">Right of the dashed line = more cases · <b style="color:var(--red)">red</b> = from neighbours · <b style="color:var(--teal)">teal</b> = own effect · grey = not significant</p>
 </div>
 </div>
-<div id="impbox"><h3 style="margin-top:30px" id="imph">Impacts on the log HIV rate</h3>
+<details id="impbox"><summary id="imph">Show the impact table</summary>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Variable</th><th>Direct</th><th>Indirect (spillover)</th><th>Total</th></tr></thead>
 <tbody id="imp"></tbody></table></div>
-<p class="small">Impacts from 999 simulations; highlighted: p &lt; 0.05.</p></div>
+<p class="small">Impacts from 999 simulations; highlighted: p &lt; 0.05.</p></details>
 </div></section>
 
 <!-- ===== Conclusion ===== -->
@@ -221,15 +223,11 @@ nav b{font-size:17px;margin-right:auto}nav a{color:var(--ink);text-decoration:no
 .cols ul{padding-left:20px;margin:0}.cols li{margin-bottom:8px}
 </style>
 <section class="band" id="conclusion" style="background:var(--soft)"><div class="wrap">
-<h2>Plan HIV programmes across provincial borders</h2>
+<h2>Key takeaways</h2>
 <div class="cols">
 <div><h3>What we found</h3><ul id="found"></ul></div>
-<div><h3>What it means</h3><p>Conditions next door matter for a province's HIV burden. Prevention and testing programmes, especially in eastern Indonesia, should be coordinated across neighbouring provinces rather than planned one by one. The positive sanitation effect more likely reflects better case detection in more developed provinces than a cause.</p></div>
-<div><h3>Limitations</h3><ul>
-<li>Province-level associations, not individual causes.</li>
-<li>Reported cases depend on testing coverage.</li>
-<li>38 observations and a single year (2025).</li>
-<li>Future work: district-level or multi-year data and other weight matrices.</li></ul></div>
+<div class="star"><h3>What it means</h3><p>Neighbouring provinces share their HIV burden. Prevention and testing, especially in eastern Indonesia, work best when planned <b>across borders</b>, not province by province.</p></div>
+<div><h3>Good to know</h3><ul><li>These are province-level patterns, not individual causes.</li><li>Reported cases depend on how much testing is done.</li><li>One year of data (2025), 38 provinces.</li></ul></div>
 </div>
 </div></section>
 
@@ -239,8 +237,16 @@ nav b{font-size:17px;margin-right:auto}nav a{color:var(--ink);text-decoration:no
 footer{border-top:1px solid var(--line)}footer .wrap{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between;font-size:14px;color:var(--mut)}
 </style>
 <section class="band" id="references"><div class="wrap">
-<h2>References</h2>
+<h2>Sources</h2>
+<ul class="src">
+<li><b>Data</b>Badan Pusat Statistik (BPS), 2025</li>
+<li><b>HIV context</b>UNAIDS 2025 · Kemenkes RI 2025</li>
+<li><b>Methods</b>Elhorst · Anselin · Rüttenauer</li>
+<li><b>Earlier study</b>Mariani et al., 34 provinces</li>
+</ul>
+<details class="allrefs"><summary>Full reference list</summary>
 <ol class="refs"><li>H. Wang and X. Lu, "Editorial: HIV/AIDS: Pathogenesis and vaccine," <i>Front. Cell. Infect. Microbiol.</i>, vol. 15, Art. no. 1584301, Mar. 2025, doi: <a href="https://doi.org/10.3389/fcimb.2025.1584301">10.3389/fcimb.2025.1584301</a>.</li><li>A. A. M. Abdelgawwad El-Sehrawy <i>et al.</i>, "Symptoms, ways of transmission, prevention, and treatment of HIV virus: A review," <i>Jundishapur J. Chronic Dis. Care</i>, vol. 15, no. 1, Art. no. e164164, 2026, doi: <a href="https://doi.org/10.5812/jjcdc-164164">10.5812/jjcdc-164164</a>.</li><li>UNAIDS, "Fact sheet 2026: Global HIV statistics," Joint United Nations Programme on HIV/AIDS, Geneva, Switzerland, Jul. 2026. [Online]. Available: <a href="https://www.unaids.org/sites/default/files/2026-07/2026_UNAIDS_Global_HIV_Factsheet_en.pdf">https://www.unaids.org/sites/default/files/2026-07/2026_UNAIDS_Global_HIV_Factsheet_en.pdf</a></li><li>UNAIDS, "Global AIDS strategy 2021–2026: End inequalities. End AIDS," Joint United Nations Programme on HIV/AIDS, Geneva, Switzerland, 2021. [Online]. Available: <a href="https://www.unaids.org/sites/default/files/media_asset/global-AIDS-strategy-2021-2026_en.pdf">https://www.unaids.org/sites/default/files/media_asset/global-AIDS-strategy-2021-2026_en.pdf</a></li><li>Kementerian Kesehatan Republik Indonesia, "Berani tes, berani lindungi diri, Kemenkes targetkan eliminasi HIV dan IMS tahun 2030," Press release, Jakarta, Indonesia, Jun. 21, 2025. [Online]. Available: <a href="https://www.kemkes.go.id/id/berani-tes-berani-lindungi-diri-kemenkes-targetkan-eliminasi-hiv-dan-ims-tahun-2030">https://www.kemkes.go.id/id/berani-tes-berani-lindungi-diri-kemenkes-targetkan-eliminasi-hiv-dan-ims-tahun-2030</a></li><li>J. Li <i>et al.</i>, "The distribution and associated factors of HIV/AIDS among youths in Guangxi, China, from 2014 to 2021: Bayesian spatiotemporal analysis," <i>JMIR Public Health Surveill.</i>, vol. 10, Art. no. e53361, 2024, doi: <a href="https://doi.org/10.2196/53361">10.2196/53361</a>.</li><li>R. B. Makota and E. Musenge, "Spatial heterogeneity in relationship between district patterns of HIV incidence and covariates in Zimbabwe: A multi-scale geographically weighted regression analysis," <i>Geospat. Health</i>, vol. 18, no. 2, 2023, doi: <a href="https://doi.org/10.4081/gh.2023.1207">10.4081/gh.2023.1207</a>.</li><li>L. Chimoyi <i>et al.</i>, "Assessing spatial patterns of HIV prevalence and interventions in semi-urban settings in South Africa. Implications for spatially targeted interventions," <i>Geospat. Health</i>, vol. 17, no. 2, 2022, doi: <a href="https://doi.org/10.4081/gh.2022.1084">10.4081/gh.2022.1084</a>.</li><li>Y. Zhang and H. Jin, "The effects of population mobility on Chinese HIV epidemics in spill-over and influx risks perspectives: A spatial epidemiology analysis," <i>Geospat. Health</i>, vol. 20, no. 2, 2025, doi: <a href="https://doi.org/10.4081/gh.2025.1384">10.4081/gh.2025.1384</a>.</li><li>A. Mariani, M. Husnaeni, A. Nurariqah, C. Lestari, and M. I. Ramadhan, "Comparative spatial regression modeling of HIV cases in Indonesia in 2023," <i>Likelihood: J. Stat. Its Appl.</i>, vol. 2, no. 1, 2026, doi: <a href="https://doi.org/10.54065/likelihood.1687">10.54065/likelihood.1687</a>.</li><li>M. Dinçer, N. Köse, and E. Ünal, "The role of socioeconomic and behavioral factors in HIV-related deaths," <i>Humanit. Soc. Sci. Commun.</i>, vol. 11, Art. no. 1588, 2024, doi: <a href="https://doi.org/10.1057/s41599-024-04121-y">10.1057/s41599-024-04121-y</a>.</li><li>L. Zheng <i>et al.</i>, "Analysis of influencing factors of AIDS epidemic in Kunming based on PCA-GWR method," <i>Front. Public Health</i>, vol. 13, Art. no. 1658700, 2025, doi: <a href="https://doi.org/10.3389/fpubh.2025.1658700">10.3389/fpubh.2025.1658700</a>.</li><li>Direktorat Penyakit Menular, Kementerian Kesehatan Republik Indonesia, "Laporan perkembangan HIV AIDS dan penyakit infeksi menular seksual (PIMS) triwulan I tahun 2025," Jakarta, Indonesia, 2025. [Online]. Available: <a href="https://equalsid.or.id/dokumen/010925204455_Laporan_HIVAIDS_PIMS_Triwulan1_2025.PDF">https://equalsid.or.id/dokumen/010925204455_Laporan_HIVAIDS_PIMS_Triwulan1_2025.PDF</a></li><li>M. A. Payi, D. Abaver, and T. Apalata, "A longitudinal macro analysis of social determinants of health and their impacts on HIV prevalence and nutritional deficiencies in Sub-Saharan Africa," <i>Acta Psychol.</i>, vol. 255, Art. no. 104869, 2025, doi: <a href="https://doi.org/10.1016/j.actpsy.2025.104869">10.1016/j.actpsy.2025.104869</a>.</li><li>F. Tarrés-Freixas, B. Trinité, J. Carrillo, and J. Blanco, "Under the radar: Immune evasion, pathogenesis and control of HIV infection," <i>Int. J. Mol. Sci.</i>, vol. 26, no. 23, Art. no. 11381, 2025, doi: <a href="https://doi.org/10.3390/ijms262311381">10.3390/ijms262311381</a>.</li><li>R. C. Bailey <i>et al.</i>, "Introduction of voluntary medical male circumcision for HIV prevention in Tanah Papua, Indonesia," <i>AIDS Behav.</i>, vol. 29, no. 8, pp. 2420–2430, 2025, doi: <a href="https://doi.org/10.1007/s10461-025-04704-z">10.1007/s10461-025-04704-z</a>.</li><li>B. D. K. Wardhani <i>et al.</i>, "Very high HIV prevalence and incidence among men who have sex with men and transgender women in Indonesia: A retrospective observational cohort study in Bali and Jakarta, 2017–2020," <i>J. Int. AIDS Soc.</i>, vol. 27, no. 11, Art. no. e26386, 2024, doi: <a href="https://doi.org/10.1002/jia2.26386">10.1002/jia2.26386</a>.</li><li>Q. Zhu <i>et al.</i>, "Identifying the factors associated with spatial clustering of incident HIV infection cases in high-prevalence regions: Quantitative geospatial study," <i>JMIR Public Health Surveill.</i>, vol. 11, Art. no. e75291, 2025, doi: <a href="https://doi.org/10.2196/75291">10.2196/75291</a>.</li><li>Z. Xie, B. Chen, and Z. Duan, "Spatiotemporal analysis of HIV/AIDS incidence in China from 2009 to 2019 and its association with socioeconomic factors: Geospatial study," <i>JMIR Public Health Surveill.</i>, vol. 10, Art. no. e56229, 2024, doi: <a href="https://doi.org/10.2196/56229">10.2196/56229</a>.</li><li>S. R. Simela <i>et al.</i>, "Spatial analysis and associated risk factors of HIV prevalence in Botswana: Insights from the 2021 Botswana AIDS Impact Survey (BAIS V)," <i>BMC Infect. Dis.</i>, vol. 25, Art. no. 69, 2025, doi: <a href="https://doi.org/10.1186/s12879-025-10464-x">10.1186/s12879-025-10464-x</a>.</li><li>J. Lin <i>et al.</i>, "Study on the spatial-temporal evolution and influencing factors of AIDS incidence in China from 2006 to 2022," <i>BMC Infect. Dis.</i>, vol. 25, Art. no. 1690, 2025, doi: <a href="https://doi.org/10.1186/s12879-025-11960-w">10.1186/s12879-025-11960-w</a>.</li><li>Y. Dewi, R. Wijayanti, and M. Fatekurrohman, "Advanced statistical methods for analyzing spatially varying relationships in overdispersed HIV case counts in East Java Province, Indonesia: GWRF vs. GWNBR," <i>Stat. Optim. Inf. Comput.</i>, vol. 14, no. 6, pp. 3087–3100, 2025, doi: <a href="https://doi.org/10.19139/soic-2310-5070-2827">10.19139/soic-2310-5070-2827</a>.</li><li>C. Wang, "Socioeconomic determinants of HIV prevalence among women in Eswatini: A cross-sectional study," <i>Afr. J. Reprod. Health</i>, vol. 30, 2026, doi: <a href="https://doi.org/10.29063/ajrh2026/v30i15.9">10.29063/ajrh2026/v30i15.9</a>.</li><li>H. M. Topazian <i>et al.</i>, "Implementing a WASH package within prevention of vertical transmission of HIV programming in Lilongwe, Malawi: A program evaluation," <i>Ann. Glob. Health</i>, vol. 92, no. 1, Art. no. 64, 2026, doi: <a href="https://doi.org/10.5334/aogh.5322">10.5334/aogh.5322</a>.</li><li>T. Rüttenauer, "Spatial regression models: A systematic comparison of different model specifications using Monte Carlo experiments," <i>Sociol. Methods Res.</i>, vol. 51, no. 2, pp. 728–759, 2022, doi: <a href="https://doi.org/10.1177/0049124119882467">10.1177/0049124119882467</a>.</li><li>M. Kubara and K. Kopczewska, "Akaike information criterion in choosing the optimal k-nearest neighbours of the spatial weight matrix," <i>Spat. Econ. Anal.</i>, vol. 19, no. 1, pp. 73–91, 2024, doi: <a href="https://doi.org/10.1080/17421772.2023.2176539">10.1080/17421772.2023.2176539</a>.</li><li>J. P. Elhorst, I. Tziolas, C. Tan, and P. Milionis, "The distance decay effect and spatial reach of spillovers," <i>J. Geogr. Syst.</i>, vol. 26, no. 2, pp. 265–289, 2024, doi: <a href="https://doi.org/10.1007/s10109-024-00440-5">10.1007/s10109-024-00440-5</a>.</li><li>L. Anselin, "A local indicator of multivariate spatial association: Extending Geary's c," <i>Geogr. Anal.</i>, vol. 51, no. 2, pp. 133–150, 2019, doi: <a href="https://doi.org/10.1111/gean.12164">10.1111/gean.12164</a>.</li><li>M. Koley and A. K. Bera, "To use, or not to use the spatial Durbin model? – That is the question," <i>Spat. Econ. Anal.</i>, vol. 19, no. 1, pp. 30–56, 2024, doi: <a href="https://doi.org/10.1080/17421772.2023.2256810">10.1080/17421772.2023.2256810</a>.</li><li>T. Saifudin <i>et al.</i>, "Geographically weighted negative binomial regression for spatial count data: Methodology and application," <i>MethodsX</i>, vol. 16, Art. no. 103919, 2026, doi: <a href="https://doi.org/10.1016/j.mex.2026.103919">10.1016/j.mex.2026.103919</a>.</li><li>R. C. Jung and S. Glaser, "Modelling and diagnostics of spatially autocorrelated counts," <i>Econometrics</i>, vol. 10, no. 3, Art. no. 31, 2022, doi: <a href="https://doi.org/10.3390/econometrics10030031">10.3390/econometrics10030031</a>.</li><li>O. O. Adetokunboh and E. B. Are, "Spatial distribution and determinants of HIV high burden in the Southern African sub-region," <i>PLoS ONE</i>, vol. 19, no. 4, Art. no. e0301850, 2024, doi: <a href="https://doi.org/10.1371/journal.pone.0301850">10.1371/journal.pone.0301850</a>.</li><li>A. Ramadan, N. Chamidah, I N. Budiantara, B. Lestari, and D. Aydin, "Method for modelling the number of HIV and AIDS cases using least square spline biresponse nonparametric negative binomial regression," <i>MethodsX</i>, vol. 14, Art. no. 103336, 2025, doi: <a href="https://doi.org/10.1016/j.mex.2025.103336">10.1016/j.mex.2025.103336</a>.</li><li>A. Ramadan, N. Chamidah, and I N. Budiantara, "Modelling the number of HIV cases in Indonesia using negative binomial regression based on least square spline estimator," <i>Commun. Math. Biol. Neurosci.</i>, vol. 2024, Art. no. 79, 2024, doi: <a href="https://doi.org/10.28919/cmbn/8582">10.28919/cmbn/8582</a>.</li></ol>
+</details>
 </div></section>
 <footer class="band" style="padding-block:24px"><div class="wrap">
 <span>Ann Abigail Halim · Vania Wyanet Tumbelaka · Bina Nusantara University</span>
@@ -249,15 +255,15 @@ footer{border-top:1px solid var(--line)}footer .wrap{display:flex;flex-wrap:wrap
 
 <style>
 /* ===== Pop theme: colours (change here) ===== */
-:root{--bg:light-dark(#fafefe,#06141a);--ink:light-dark(#0f2a30,#e4f4f3);--mut:light-dark(#53707a,#93b3b8);--line:light-dark(#d9eeec,#1b3a40);--soft:light-dark(#eef9f7,#0c2126);--land:light-dark(#dcf1ee,#13323a);--grey:light-dark(#c3d6d9,#3b5a62);
---red:light-dark(#e11d48,#fb5c7a);--blue:light-dark(#0891b2,#38bdf8);--vio:light-dark(#0d9488,#2dd4bf);--teal:light-dark(#0aa58e,#34d6bb);
---hot:linear-gradient(100deg,#e11d48,#f43f5e 60%,#fb7185);--cool:linear-gradient(100deg,#0891b2,#0d9488);--mix:linear-gradient(100deg,#0d9488,#0891b2 40%,#e11d48 80%,#fb7185)}
+:root{--bg:light-dark(#f9fffc,#06141a);--ink:light-dark(#0f2a30,#e4f4f3);--mut:light-dark(#53707a,#93b3b8);--line:light-dark(#d3f0e4,#1b3a40);--soft:light-dark(#edfbf5,#0c2126);--land:light-dark(#d6f5e8,#13323a);--grey:light-dark(#c4dcd3,#3b5a62);
+--red:light-dark(#e11d48,#fb5c7a);--blue:light-dark(#34d1a7,#6ee7c5);--vio:light-dark(#22b893,#6ee7c5);--teal:light-dark(#1fb88e,#6ee7c5);
+--hot:linear-gradient(100deg,#e11d48,#f43f5e 60%,#fb7185);--cool:linear-gradient(100deg,#34d1a7,#22b893);--mix:linear-gradient(100deg,#22b893,#34d1a7 40%,#e11d48 80%,#fb7185)}
 body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:16.5px}
 h1,h2,h3{font-weight:800;letter-spacing:-.02em}
 h2::after{content:"";display:block;width:72px;height:5px;border-radius:9px;background:var(--mix);margin-top:14px;transform-origin:left;transition:transform 1s .25s cubic-bezier(.2,.8,.2,1)}
 h2.rv:not(.in)::after{transform:scaleX(0)}
 .g,.g2{background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
-.g{background-image:linear-gradient(90deg,#e11d48,#fb7185,#e11d48)}.g2{background-image:linear-gradient(90deg,#0891b2,#22d3ee,#0891b2)}
+.g{background-image:linear-gradient(90deg,#e11d48,#fb7185,#e11d48)}.g2{background-image:linear-gradient(90deg,#34d1a7,#7cf0cf,#34d1a7)}
 @keyframes shine{to{background-position:200% center}}
 @keyframes pop{from{transform:scale(0)}}@keyframes grow{from{width:0}}@keyframes growx{from{transform:scaleX(0)}}
 @keyframes fadein{from{opacity:0}}@keyframes rise{from{opacity:0;transform:translateY(30px)}}
@@ -272,10 +278,10 @@ nav a:hover::after,nav a.act::after{transform:none}nav a.act{color:var(--red)}
 .hero{position:relative;isolation:isolate;overflow:hidden}
 .hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(80px);opacity:.28;pointer-events:none}
 .hero::before{width:560px;height:560px;background:#e11d48;top:-200px;right:-140px;animation:float 14s ease-in-out infinite alternate}
-.hero::after{width:500px;height:500px;background:#0d9488;top:300px;left:-220px;animation:float 18s ease-in-out infinite alternate-reverse}
+.hero::after{width:500px;height:500px;background:#22b893;top:300px;left:-220px;animation:float 18s ease-in-out infinite alternate-reverse}
 @keyframes float{to{transform:translate(-90px,100px) scale(1.2)}}
 .hero h1{animation:rise 1s cubic-bezier(.2,.8,.2,1) backwards}.hero .paper{animation:rise 1s .15s cubic-bezier(.2,.8,.2,1) backwards}
-.kf div{border:0;padding:18px 18px 14px;border-radius:18px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(8px);box-shadow:0 0 0 1px var(--line) inset,0 14px 30px -18px rgb(13 148 136/.45);position:relative;overflow:hidden}
+.kf div{border:0;padding:18px 18px 14px;border-radius:18px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(8px);box-shadow:0 0 0 1px var(--line) inset,0 14px 30px -18px rgb(34 184 147/.45);position:relative;overflow:hidden}
 .kf div::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--cool)}.kf .r::before{background:var(--hot)}
 .kf div:hover{transform:translateY(-5px)}
 .kf strong,.tests strong{-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;font-weight:800}
@@ -301,7 +307,7 @@ nav a:hover::after,nav a.act::after{transform:none}nav a.act{color:var(--red)}
 .card{background:color-mix(in srgb,var(--soft) 85%,transparent);border:1px solid var(--line);border-radius:18px;padding:14px 18px;box-shadow:0 16px 34px -22px rgb(225 29 72/.6)}
 .card h3{animation:rise .45s backwards}.card dl div{animation:rise .5s backwards;animation-delay:calc(var(--i)*45ms)}
 .card .nbl{margin:0;font-size:13.5px;color:var(--mut);flex-basis:100%;animation:fadein .6s .35s backwards}.card .nbl b{color:var(--red)}
-.tag{padding:2px 10px;font-weight:700}.tag.HH{background:var(--hot)}.tag.LL{background:var(--cool)}
+.tag{padding:2px 10px;font-weight:700}.tag.HH{background:var(--hot)}.tag.LL{background:var(--cool)}.tag.LL{color:#05402f}
 .tourb{margin-top:10px;min-height:36px;padding:6px 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600}
 .tourb[aria-pressed=true]{border-color:#e11d48;color:var(--red)}
 .tourb[aria-pressed=true]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e11d48;margin-right:8px;animation:blink 1.2s infinite}
@@ -331,8 +337,8 @@ nav a:hover::after,nav a.act::after{transform:none}nav a.act{color:var(--red)}
 /* methods */
 .steps div{border-radius:18px;position:relative;padding:46px 14px 14px;transition:transform .3s,box-shadow .3s,opacity .8s}
 .steps div::before{counter-increment:s;content:counter(s);position:absolute;top:12px;left:14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--cool);color:#fff;font-weight:800;font-size:13px}
-.steps div:hover,.models article:hover,.cols>div:hover{transform:translateY(-5px);box-shadow:0 18px 34px -20px rgb(13 148 136/.6)}
-.steps .d{border:2px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(120deg,#e11d48,#fb7185,#0d9488,#e11d48) border-box;background-size:100% 100%,300% 300%;animation:bord 5s linear infinite}
+.steps div:hover,.models article:hover,.cols>div:hover{transform:translateY(-5px);box-shadow:0 18px 34px -20px rgb(34 184 147/.6)}
+.steps .d{border:2px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(120deg,#e11d48,#fb7185,#22b893,#e11d48) border-box;background-size:100% 100%,300% 300%;animation:bord 5s linear infinite}
 .steps .d::before{background:var(--hot)}.steps .d em{color:var(--red)}
 @keyframes bord{to{background-position:0 0,300% 0}}
 .models article{border-radius:20px;transition:transform .3s,box-shadow .3s,opacity .8s}
@@ -380,7 +386,66 @@ footer{border-top:0;position:relative}footer::before{content:"";position:absolut
 .srcbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:-6px 0 22px;font-size:14px;color:var(--mut)}.srcbar .tourb{margin:0}
 .srcbar #srcinfo::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--teal);margin-right:8px;animation:blink 2s infinite}
 .irr .t{overflow:hidden}
-.tag.HL{background:#fda4af;color:#4c0519}.tag.LH{background:#99f6e4;color:#134e4a}
+.tag.HL{background:#fda4af;color:#4c0519}.tag.LH{background:#b6f5dd;color:#0b5d46}
+
+/* friendlier layout */
+.hero h1{font-size:clamp(36px,6vw,66px);max-width:16ch;margin-bottom:.3em}
+.sub{font-size:clamp(18px,2.2vw,22px);max-width:40ch;color:var(--mut);margin:0 0 22px;animation:rise 1s .1s cubic-bezier(.2,.8,.2,1) backwards}
+.sub .g2{font-weight:700}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px;animation:rise 1s .2s cubic-bezier(.2,.8,.2,1) backwards}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 22px;border-radius:99px;font-weight:700;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--bg);transition:transform .2s,box-shadow .3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgb(34 184 147/.6)}
+.btn.pri{background:var(--hot);color:#fff;border-color:transparent;box-shadow:0 10px 24px -10px rgb(225 29 72/.6)}
+.hero .paper{font-size:14px}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.stat3 div{background:var(--bg);border-radius:18px;padding:16px;box-shadow:0 0 0 1px var(--line) inset}
+.stat3 strong{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1.1;background:var(--hot);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat3 span{font-size:14px;color:var(--mut)}
+@media(max-width:480px){.stat3{grid-template-columns:1fr}}
+.why3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;counter-reset:w}
+.why3 div{background:var(--bg);border-radius:20px;padding:20px;box-shadow:0 0 0 1px var(--line) inset;position:relative;transition:transform .3s,box-shadow .3s,opacity .8s}
+.why3 div:hover{transform:translateY(-5px);box-shadow:0 18px 34px -20px rgb(34 184 147/.6)}
+.why3 b{display:block;font-size:18px;margin-bottom:6px}
+.why3 b::before{counter-increment:w;content:"0" counter(w);display:block;font-size:13px;font-weight:800;margin-bottom:8px;background:var(--mix);-webkit-background-clip:text;background-clip:text;color:transparent}
+.why3 span{font-size:15px;color:var(--mut)}
+.steps div{font-size:14px;color:var(--mut)}.steps b{color:var(--ink)}
+.models article.star,.cols>div.star{box-shadow:0 0 0 2px var(--red) inset,0 18px 34px -22px rgb(225 29 72/.6)}
+.cols>div.star p{font-size:18px;line-height:1.55}
+details summary{cursor:pointer;font-weight:700;padding:10px 0;color:var(--blue)}
+#impbox{margin-top:26px}
+.src{list-style:none;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.src li{background:var(--soft);border-radius:16px;padding:14px 16px;font-size:15px}
+.src b{display:block;font-size:12.5px;letter-spacing:.02em;color:var(--red);margin-bottom:2px}
+.allrefs .refs{margin-top:10px}
+
+/* cursor light */
+#glow{position:fixed;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;pointer-events:none;z-index:31;opacity:0;transition:opacity .3s,width .25s,height .25s,margin .25s,background .25s;
+ box-shadow:0 0 4px 1px rgb(255 255 255/.9),0 0 14px 4px rgb(110 231 197/.45)}
+#glow.on{opacity:.9}#glow.big{width:22px;height:22px;margin:-11px 0 0 -11px;background:rgb(255 255 255/.35)}
+@media (pointer:coarse),(prefers-reduced-motion:reduce){#glow{display:none}}
+
+/* map hover card */
+.tip{position:absolute;left:0;top:0;z-index:4;pointer-events:none;min-width:190px;padding:12px 14px 11px;border-radius:16px;
+ background:var(--bg);
+ box-shadow:0 0 0 1px var(--line),0 16px 34px -14px rgb(16 42 48/.35);border-top:4px solid var(--grey)}
+.tip.HH{border-top-color:#e11d48}.tip.LL{border-top-color:#34d1a7}.tip.HL{border-top-color:#fda4af}.tip.LH{border-top-color:#b6f5dd}
+.tip b{display:block;font-size:16px;font-weight:800;margin-bottom:4px}
+.tip .big{font-size:26px;font-weight:800;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+.tip.HH .big{color:#e11d48}.tip.LL .big{color:#16a07c}
+.tip .big small{font-size:13px;font-weight:500;color:var(--mut);margin-left:4px}
+.tip .meta{font-size:13px;color:var(--mut);margin-top:2px}
+.tip .bar{height:5px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.tip .bar i{display:block;height:100%;border-radius:9px;background:var(--hot)}
+.tip.LL .bar i{background:var(--cool)}
+@keyframes tipin{from{opacity:0;transform:translateY(6px) scale(.96)}}
+
+/* data controls: only for the authors (add #admin to the URL, or press Ctrl+Shift+L) */
+.srcbar{display:none!important}.is-admin .srcbar{display:flex!important}
+/* hover card grows out of the circle */
+.tip{transform-origin:var(--ax,50%) 100%;animation:tipin .22s cubic-bezier(.2,.9,.3,1.2)}
+.tip.below{transform-origin:var(--ax,50%) 0}
+.tip::after{content:"";position:absolute;left:var(--ax,50%);bottom:-7px;width:12px;height:12px;margin-left:-6px;background:inherit;transform:rotate(45deg);box-shadow:1px 1px 0 var(--line);border-radius:0 0 3px 0}
+.tip.below::after{bottom:auto;top:-7px;box-shadow:-1px -1px 0 var(--line);border-radius:3px 0 0 0}
+@keyframes tipin{from{opacity:0;transform:scale(.4)}}
 </style>
 <script>
 {
@@ -393,6 +458,7 @@ const GEO={"Timor-Leste":"M659.3 343.7L657.9 347.6L656.4 346.8L658.0 344.6L658.8
 
 /* labels for the variables */
 const LAB={x1:'Density',x2:'Sex ratio',x3:'Poverty',x4:'Unemployment',x5:'Sanitation'};
+const SHORT={x1:'1,000 people/km²',x2:'1 point',x3:'1 point',x4:'1 point',x5:'1 point'};
 const PER={x1:'per 1,000 people/km²',x2:'per 1 male per 100 females',x3:'per percentage point',x4:'per percentage point',x5:'per percentage point'};
 const VARS={
  rate:{l:'HIV rate',d:'Reported HIV cases per 100,000 population.',f:v=>v.toFixed(1)},
@@ -402,7 +468,7 @@ const VARS={
  x3:{l:'Poverty',d:'Poor population, % (September 2025).',f:v=>v.toFixed(2)},
  x4:{l:'Unemployment',d:'Open unemployment rate, % (August 2025).',f:v=>v.toFixed(2)},
  x5:{l:'Sanitation',d:'Households with adequate sanitation, %.',f:v=>v.toFixed(1)}};
-const CL={HH:'High-high cluster',LL:'Low-low cluster',HL:'High-low outlier',LH:'Low-high outlier','':'Not significant'};
+const CL={HH:'High-rate cluster',LL:'Low-rate cluster',HL:'High among low neighbours',LH:'Low among high neighbours','':'No cluster'};
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -443,7 +509,7 @@ const show=k=>{const p=P[k];if(!p)return;
  document.querySelectorAll('#map .pt').forEach(c=>{const j=+c.dataset.k;c.classList.toggle('on',j===k);c.classList.toggle('nb2',NB[k].has(j))});
  document.querySelectorAll('#map .lk').forEach(l=>l.classList.toggle('hot',+l.dataset.a===k||+l.dataset.b===k));
  const rows=[['HIV rate',p.rate.toFixed(1)+' per 100,000'],['Cases',p.y.toLocaleString('en-US')],['Density',Math.round(p.x1).toLocaleString('en-US')+' /km²'],['Sex ratio',p.x2.toFixed(1)],['Poverty',p.x3.toFixed(2)+'%'],['Unemployment',p.x4.toFixed(2)+'%'],['Sanitation',p.x5.toFixed(1)+'%']];
- $('card').innerHTML=`<h3>${esc(p.n)}</h3><span class="tag ${p.c||'N'}">${CL[p.c]||CL['']}</span><dl>${rows.map(([a,b],i)=>`<div style="--i:${i}"><dt>${a}</dt><dd${i===0?' id="crate"':''}>${b}</dd></div>`).join('')}</dl><p class="nbl">Neighbours in the weight matrix (k = ${D.meta.k}): ${[...NB[k]].map(j=>`<b>${esc(P[j].n)}</b>`).join(', ')}</p>`;
+ $('card').innerHTML=`<h3>${esc(p.n)}</h3><span class="tag ${p.c||'N'}">${CL[p.c]||CL['']}</span><dl>${rows.map(([a,b],i)=>`<div style="--i:${i}"><dt>${a}</dt><dd${i===0?' id="crate"':''}>${b}</dd></div>`).join('')}</dl><p class="nbl">Neighbours: ${[...NB[k]].map(j=>`<b>${esc(P[j].n)}</b>`).join(', ')}</p>`;
  tween($('crate'),p.rate,{dec:1,dur:800,suf:' per 100,000'});};
 const setVB=v=>{vb=v;const m=$('map');m.setAttribute('viewBox',v.map(n=>n.toFixed(1)).join(' '));m.style.setProperty('--z',(v[2]/1000).toFixed(3))};
 const zoomTo=to=>{if(RM){setVB(to);return}cancelAnimationFrame(va);const s=[...vb],t0=performance.now();
@@ -459,6 +525,24 @@ if(RM){tb.hidden=true;tk.hidden=true}
 const pick=e=>{const c=e.target.closest('.pt');if(!c)return;const k=+c.dataset.k;ti=TOUR.indexOf(k);if(timer)start();visit(k)};
 $('map').addEventListener('click',pick);
 $('map').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+/* hover card on the map */
+const tip=$('tip'),box=$('mapbox');
+let tipK=-1;
+const tipShow=k=>{if(k===tipK&&!tip.hidden)return;tipK=k;const p=P[k],mx=Math.max(...P.map(q=>q.rate));
+ tip.className='tip '+(p.c||'');tip.innerHTML=`<b>${esc(p.n)}</b><span class="tag ${p.c||'N'}">${CL[p.c]||CL['']}</span><div class="big">${p.rate.toFixed(1)}<small>per 100K</small></div><div class="meta">${p.y.toLocaleString('en-US')} cases · poverty ${p.x3.toFixed(1)}%</div><div class="bar"><i style="width:${(p.rate/mx*100).toFixed(1)}%"></i></div>`;
+ tip.hidden=false;
+ const c=document.querySelector(`#map .pt[data-k="${k}"]`).getBoundingClientRect(),r=box.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+ const cx=c.left+c.width/2-r.left;let top=c.top-r.top-h-12,below=false;if(top<0){top=c.bottom-r.top+12;below=true}
+ tip.classList.toggle('below',below);
+ const left=Math.min(Math.max(cx-w/2,0),r.width-w);tip.style.left=left+'px';tip.style.top=top+'px';
+ tip.style.setProperty('--ax',(cx-left)+'px');
+ tip.style.animation='none';tip.offsetWidth;tip.style.animation='';};
+const tipHide=()=>{tip.hidden=true;tipK=-1};
+$('map').addEventListener('pointerover',e=>{const c=e.target.closest('.pt');if(c)tipShow(+c.dataset.k)});
+$('map').addEventListener('pointerout',e=>{if(e.target.closest('.pt')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.pt')))tipHide()});
+$('map').addEventListener('pointerleave',tipHide);
+$('map').addEventListener('focusin',e=>{const c=e.target.closest('.pt');if(c)tipShow(+c.dataset.k)});
+$('map').addEventListener('focusout',tipHide);
 let mapShown=false;
 $('mapbox').addEventListener('reveal',()=>{mapShown=true;if(RM){show(TOUR[0]);return}setTimeout(()=>{start();visit(TOUR[ti])},2200)});
 
@@ -471,11 +555,11 @@ const drawMap=()=>{
  const E=[];NB.forEach((s,i)=>s.forEach(j=>{if(i<j)E.push([i,j])}));
  const order=P.map((p,k)=>k).sort((a,b)=>P[b].rate-P[a].rate);
  const cx=k=>X(P[k].lon).toFixed(1),cy=k=>Y(P[k].lat).toFixed(1);
- $('map').innerHTML=`<defs>${grad('gH','#fecdd3','#e11d48','#9f1239')}${grad('gL','#cffafe','#0891b2','#0f766e')}${grad('gHL','#ffe4e6','#fda4af','#fb7185')}${grad('gLH','#f0fdfa','#99f6e4','#2dd4bf')}${grad('gN','#f8fafc','#cbd5e1','#94a3b8')}</defs>`+
+ $('map').innerHTML=`<defs>${grad('gH','#fecdd3','#e11d48','#9f1239')}${grad('gL','#d9fbee','#34d1a7','#16a07c')}${grad('gHL','#ffe4e6','#fda4af','#fb7185')}${grad('gLH','#effdf7','#b6f5dd','#6ee7c5')}${grad('gN','#f8fafc','#cbd5e1','#94a3b8')}</defs>`+
   Object.entries(GEO).map(([k,d])=>`<path class="${k==='Indonesia'?'land':'nb'}" d="${d}"/>`).join('')+
   E.map(([i,j],n)=>`<line class="lk" data-a="${i}" data-b="${j}" x1="${cx(i)}" y1="${cy(i)}" x2="${cx(j)}" y2="${cy(j)}" style="--i:${n}"/>`).join('')+
   order.filter(k=>P[k].c==='HH').map((k,n)=>`<circle class="ring" cx="${cx(k)}" cy="${cy(k)}" r="${r(P[k]).toFixed(1)}" style="--i:${n}"/>`).join('')+
-  order.map((k,n)=>{const p=P[k];return `<circle class="pt" data-k="${k}" cx="${cx(k)}" cy="${cy(k)}" r="${r(p).toFixed(1)}" fill="${fill(p.c)}" style="--i:${n}" tabindex="0" role="button" aria-label="${esc(p.n)}, ${p.rate.toFixed(1)} per 100,000"><title>${esc(p.n)}: ${p.rate.toFixed(1)} per 100,000</title></circle>`}).join('')+
+  order.map((k,n)=>{const p=P[k];return `<circle class="pt" data-k="${k}" cx="${cx(k)}" cy="${cy(k)}" r="${r(p).toFixed(1)}" fill="${fill(p.c)}" style="--i:${n}" tabindex="0" role="button" aria-label="${esc(p.n)}, ${p.rate.toFixed(1)} per 100,000"></circle>`}).join('')+
   Object.entries(labels).map(([n,[dx,dy]],i)=>{const p=P.find(q=>q.n===n);return p?`<text class="lab" style="--i:${i}" x="${(X(p.lon)+dx).toFixed(1)}" y="${(Y(p.lat)+dy).toFixed(1)}">${esc(n)} ${p.rate.toFixed(1)}</text>`:''}).join('');
  const rk=c=>({HH:0,LL:1,HL:2,LH:3})[c]??4;
  TOUR=P.map((p,k)=>k).sort((a,b)=>rk(P[a].c)-rk(P[b].c)||P[b].rate-P[a].rate);
@@ -508,26 +592,27 @@ const render=(data,src)=>{
  /* hero figures */
  const top=P.reduce((x,y)=>y.rate>x.rate?y:x),low=P.reduce((x,y)=>y.rate<x.rate?y:x);
  const cases=P.reduce((s,p)=>s+p.y,0),pop=P.reduce((s,p)=>s+p.pop,0);
- count($('k1'),top.rate,1);$('k1t').textContent=`reported cases per 100,000 in ${top.n}, the highest; ${low.n} is ${low.rate.toFixed(1)}`;
- count($('k2'),T.moran.I,3);$('k2t').textContent=`Moran's I of the log HIV rate (${fp(T.moran.p)})${T.moran.p<a?': strong clustering':''}`;
- if(spill.length){const s=spill[0];count($('k3'),(s.IRR-1)*100,1,s.IRR>=1?'+':'','%');$('k3t').textContent=`${s.IRR>=1?'higher':'lower'} case rate ${s.per} of ${s.plain} in neighbouring provinces`}
- else{count($('k3'),T.slx_lr?T.slx_lr.LR:0,2);$('k3t').textContent='LR statistic for neighbours\' covariates; no single spillover term is significant'}
- count($('k4'),P.length);$('k4t').textContent=`provinces, ${cases.toLocaleString('en-US')} reported cases, ${(cases/pop*1e5).toFixed(1)} per 100,000 nationally`;
+ count($('k1'),top.rate,1);$('k1t').textContent=`cases per 100K people in ${top.n}, the highest in Indonesia`;
+ count($('k2'),T.moran.I,3);$('k2t').textContent=`clustering score (Moran's I): high-rate provinces sit together`;
+ if(spill.length){const s=spill[0];count($('k3'),(s.IRR-1)*100,1,s.IRR>=1?'+':'','%');$('k3t').textContent=`${s.IRR>=1?'more':'fewer'} cases when neighbours' ${s.plain} rises by ${SHORT[s.v]||'one unit'}`}
+ else{count($('k3'),T.slx_lr?T.slx_lr.LR:0,2);$('k3t').textContent='test score for neighbour effects'}
+ count($('k4'),P.length);$('k4t').textContent=`provinces · ${cases.toLocaleString('en-US')} reported cases in 2025`;
  document.querySelectorAll('.kk').forEach(e=>e.textContent=M.k);
- if(M.vif_max)$('vifmax').textContent=(Math.ceil(M.vif_max*10)/10).toFixed(1);
+ if(M.vif_max&&$('vifmax'))$('vifmax').textContent=(Math.ceil(M.vif_max*10)/10).toFixed(1);
 
  /* map and bars */
  drawMap();drawBars();
 
  /* tests */
- const tests=[[T.moran&&T.moran.I,3,`Moran's I, log HIV rate, ${fp(T.moran&&T.moran.p)}`],
-  [T.geary&&T.geary.C,3,`Geary's C (below 1 means clustering)${T.geary&&T.geary.p!=null?', '+fp(T.geary.p):''}`],
-  [T.moran_res&&T.moran_res.I,3,`Moran's I of OLS residuals, ${fp(T.moran_res&&T.moran_res.p)}${T.moran_res&&T.moran_res.p<a?': spatial model needed':''}`],
-  [T.disp&&T.disp.ratio,0,`Poisson dispersion ratio${T.disp&&T.disp.nb_ratio?` (NB: ${T.disp.nb_ratio.toFixed(2)})`:''}${T.disp&&T.disp.p<a?': negative binomial needed':''}`],
-  [T.slx_lr&&T.slx_lr.LR,2,`LR test of SLX vs ${M.count_base||'NB'}, df = ${T.slx_lr&&T.slx_lr.df}, ${fp(T.slx_lr&&T.slx_lr.p)}${T.slx_lr&&T.slx_lr.p<a?': spillover terms needed':''}`]].filter(x=>x[0]!=null);
+ const pp=x=>x&&x.p!=null?` (${fp(x.p)})`:'';
+ const tests=[[T.moran&&T.moran.I,3,`HIV rates are clustered${pp(T.moran)}`],
+  [T.geary&&T.geary.C,3,`Geary's C below 1 confirms it${pp(T.geary)}`],
+  [T.moran_res&&T.moran_res.I,3,`Clustering left after plain regression → spatial model needed${pp(T.moran_res)}`],
+  [T.disp&&T.disp.ratio,0,`Overdispersion: counts far too uneven for Poisson → negative binomial${pp(T.disp)}`],
+  [T.slx_lr&&T.slx_lr.LR,2,`Adding neighbours clearly improves the model${pp(T.slx_lr)}`]].filter(x=>x[0]!=null);
  $('tests').innerHTML=tests.map(([v,d,s],i)=>`<div class="rv" style="--d:${i*90}ms"><strong></strong><span>${esc(s)}</span></div>`).join('');
  [...$('tests').children].forEach((t,i)=>{io.observe(t);count(t.firstChild,tests[i][0],tests[i][1])});
- $('resh').textContent=spill.length?`Spatial terms improve the fit, and the spillover runs through ${list(spill.map(s=>s.plain))}`:'Spatial terms improve the fit';
+ $('resh').textContent=spill.length?`Neighbours' ${list(spill.map(s=>s.plain))} ${spill.length>1?'are':'is'} the strongest spillover`:'What the models found';
 
  /* AIC bars */
  const aicBars=(rows,id)=>{const v=rows.map(r=>r.AIC),lo=Math.min(...v),hi=Math.max(...v),pad=(hi-lo)||10,L=lo-pad*.6,H=hi+pad*.05;
@@ -539,11 +624,10 @@ const render=(data,src)=>{
  $('cntnote').textContent='Count models'+(off.length?` (${off.map(r=>r.model+' AIC '+Math.round(r.AIC).toLocaleString('en-US')).join(', ')}, off the scale)`:'');
  const bl=lin[0]||{},L=D.lr_sdm,rp=(x,m)=>x?`${x.p<a?'could not be reduced':'could be reduced'} to ${m} (LR = ${x.LR.toFixed(2)}, ${fp(x.p)})`:'';
  const slxM=T.slx_moran;
- $('linnote').textContent=[L?`SDM ${[rp(L.sar,'SAR'),rp(L.sem,'SEM')].filter(Boolean).join('; ')}.`:'',
-  `Residual Moran's I: ${bl.model||''} ${bl.moran_p!=null?fp(bl.moran_p):''}${slxM?`, ${cntName} ${fp(slxM.p)}`:''}.`].join(' ');
+ $('linnote').textContent=`Best fits: ${bl.model||''} and ${cntName}${bl.moran_p>=a&&(!slxM||slxM.p>=a)?', with no clustering left in their errors':''}.`;
 
  /* IRR plot (log scale) */
- $('irrh').textContent=`${cntName} incidence rate ratios (95% CI)`;
+ $('irrh').textContent=`${cntName} model · incidence rate ratios with 95% CI`;
  const lo=Math.log(Math.max(.5,Math.min(.95,...irr.map(r=>r.lo))*.98)),hi=Math.log(Math.min(2.5,Math.max(1.05,...irr.map(r=>r.hi))*1.02));
  const pos=v=>Math.min(100,Math.max(0,(Math.log(v)-lo)/(hi-lo)*100)).toFixed(1);
  $('irr').innerHTML=irr.map((r,i)=>`<div class="b ${r.w&&r.p<a?'sp':r.p<a?'sig':''}"><span>${esc(r.label)}</span><div class="t"><div class="ax" style="left:${pos(1)}%"></div><div class="ci" style="left:${pos(r.lo)}%;width:${(pos(r.hi)-pos(r.lo)).toFixed(1)}%;--i:${i}"></div><div class="pt" style="left:${pos(r.IRR)}%;--i:${i}"></div></div><span class="v"><span class="iv"></span> · ${fp(r.p).replace('p = ','p ')}</span></div>`).join('');
@@ -552,21 +636,24 @@ const render=(data,src)=>{
  /* impacts */
  const I=D.impacts;$('impbox').hidden=!I;
  if(I){const f=v=>Math.abs(v)<0.001&&v!==0?v.toExponential(2):v.toFixed(3),c=(v,p)=>`<td>${p<a?'<b>':''}${f(v)} (${fp(p)})${p<a?'</b>':''}</td>`;
-  $('imph').textContent=`${I.model} impacts on the log HIV rate`;
+  $('imph').textContent=`Show the ${I.model} impact table (direct, spillover, total)`;
   $('imp').innerHTML=I.rows.map(r=>`<tr><td>${esc(term(r.var).label)}</td>${c(r.direct,r.p_direct)}${c(r.indirect,r.p_indirect)}${c(r.total,r.p_total)}</tr>`).join('')}
 
  /* findings */
  const names=c=>P.filter(p=>p.c===c).map(p=>p.n);
  const hh=names('HH'),ll=names('LL'),F=[];
- if(hh.length||ll.length)F.push(`Reported HIV rates cluster (Moran's I = ${T.moran.I.toFixed(3)}): ${[hh.length?`${list(hh)} form a high-high cluster`:'',ll.length?`${list(ll)} form a low-low cluster`:''].filter(Boolean).join('; ')}.`);
+ if(hh.length)F.push(`High-rate cluster: ${list(hh)}.`);
+ if(ll.length)F.push(`Low-rate cluster: ${list(ll)}.`);
  const up=own.filter(r=>r.IRR>1),dn=own.filter(r=>r.IRR<1);
- if(up.length)F.push(`${list(up.map((r,i)=>`${i?r.label.toLowerCase():r.label} (${pct(r.IRR)} ${r.per})`))} ${up.length>1?'are':'is'} associated with higher case rates.`);
- if(dn.length)F.push(`${list(dn.map((r,i)=>`${i?r.label.toLowerCase():r.label} (${pct(r.IRR)} ${r.per})`))} ${dn.length>1?'are':'is'} associated with lower case rates.`);
- spill.forEach(s=>{const o=irr.find(r=>!r.w&&r.v===s.v);F.push(`${o&&o.p>=a?`A province's own ${s.plain} is not significant, but`:'In addition,'} ${s.plain} in its neighbours is (${pct(s.IRR)} ${s.per}).`)});
+ if(up.length)F.push(`More cases with higher ${list(up.map(r=>`${r.plain} (${pct(r.IRR)})`))}.`);
+ if(dn.length)F.push(`Fewer cases with higher ${list(dn.map(r=>`${r.plain} (${pct(r.IRR)})`))}.`);
+ spill.forEach(s=>{const o=irr.find(r=>!r.w&&r.v===s.v);F.push(`Neighbours' ${s.plain}: ${pct(s.IRR)} per ${SHORT[s.v]||'unit'}${o&&o.p>=a?`, even though a province's own ${s.plain} doesn't matter`:''}.`)});
  $('found').innerHTML=F.map(x=>`<li>${esc(x)}</li>`).join('');
 };
 
-/* ----- loading results from R ----- */
+/* ----- loading results from R (authors only: #admin in the URL, or Ctrl+Shift+L) ----- */
+if(/admin/.test(location.hash+location.search))document.documentElement.classList.add('is-admin');
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='l'){e.preventDefault();document.documentElement.classList.toggle('is-admin');$('results').scrollIntoView()}});
 const valid=d=>d&&Array.isArray(d.prov)&&d.prov.length>2&&d.prov.every(p=>p.n!=null&&isFinite(p.rate)&&isFinite(p.lon)&&isFinite(p.lat))&&d.tests&&d.tests.moran;
 const KEY='hiv-site-results';
 $('loadbtn').addEventListener('click',()=>$('file').click());
@@ -597,6 +684,14 @@ addEventListener('scroll',()=>{prog.style.transform=`scaleX(${de.scrollTop/Math.
 const navl=[...document.querySelectorAll('nav .links a')];
 const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)navl.forEach(a=>a.classList.toggle('act',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
 document.querySelectorAll('section[id]').forEach(s=>spy.observe(s));
+/* ----- cursor light: a small soft dot ----- */
+if(!RM&&matchMedia('(pointer:fine)').matches){
+ const g=$('glow');let mx=-99,my=-99,gx=-99,gy=-99,run=false;
+ const loop=()=>{gx+=(mx-gx)*.3;gy+=(my-gy)*.3;g.style.transform=`translate(${gx}px,${gy}px)`;if(Math.abs(mx-gx)+Math.abs(my-gy)>.3)requestAnimationFrame(loop);else run=false};
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX;my=e.clientY;if(gx<0){gx=mx;gy=my}g.classList.add('on');if(!run){run=true;requestAnimationFrame(loop)}},{passive:true});
+ document.addEventListener('pointerleave',()=>g.classList.remove('on'));
+ document.addEventListener('pointerover',e=>g.classList.toggle('big',!!e.target.closest('a,button,.pt,summary')));
+}
 }
 </script>
 </body>
